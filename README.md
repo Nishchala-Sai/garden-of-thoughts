@@ -8,20 +8,12 @@ A personal website for the wide, wandering range of things I think about.
 
 Stand in front of a garden for a minute and notice how much is going on. Jasmine climbs wherever it likes. Ixora bursts out in loud coral clusters while the ajisai beside it stays soft and blue. Some leaves sit in full sun, others in shade. Petals fall, shadows shift, and nothing is quite symmetrical. It is diverse, varied, a little chaotic, and yet the whole thing feels calm, serene and beautiful.
 
-My thoughts are like that. One evening it is which plants grow well together. The next it is a review of *The Nightingale* by Kristin Hannah, or whether the Bene Gesserit would have worked if they weren't run by women. Some days it is just a photograph of light through a window and what that day felt like.
-
 **Garden of Thoughts** is a place to plant all of these side by side: essays, book reviews, small wonderings, and photographs of the days that went by. I'm not trying to make it one neat thing. The variety is the point, and the garden holds it together.
 
 ## What's here so far
 
 - **The hero.** A full-screen, hand-tuned pointillist painting rendered live with three.js: a sunlit garden wall seen from outside, star jasmine spilling over it, and a bush of ixora and ajisai at its corner. Roughly 50,000 soft dots drift in and settle into the scene, sway in a light breeze, and a few jasmine petals fall. Sunlight comes from the left, so the left wall glows warm and gold while the right sits in cool shade.
 - **An introduction** below the hero.
-
-## Planned sections
-
-- **Thoughts:** essays and musings on anything at all
-- **Book reviews**
-- **Nikon Coolpix:** my photography, with the camera's own date stamps kept as captions, and the feelings behind those days
 
 ## Tech
 
@@ -63,12 +55,6 @@ To check a production build:
 npm run build
 npm run preview
 ```
-
-## Deploying
-
-1. Push this folder to a GitHub repository.
-2. In Vercel, choose **Add New → Project** and import the repository. Vercel detects Vite automatically (build command `npm run build`, output folder `dist`).
-3. From then on, every `git push` to the main branch redeploys the site.
 
 ## Tweaking the garden
 
