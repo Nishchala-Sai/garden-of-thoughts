@@ -15,11 +15,27 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ---------- Home: scroll-driven stage ---------- */
+
+/* The tall section gives us scroll distance; the stage inside stays pinned.
+   The extra 260vh is how long the transition lasts while scrolling:
+   long, so the scattering unfolds slowly. */
+.home { position: relative; height: 360vh; }
+
+.home-stage {
+  --p: 0;            /* progress 0 → 1, set from JS on scroll */
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;    /* mobile: ignores the collapsing address bar */
+  overflow: hidden;
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
   position: relative;
-  height: 100vh;
+  height: 100%;
   min-height: 560px;
   overflow: hidden;
   background: var(--paper);
@@ -43,6 +59,9 @@ html, body {
   text-align: center;
   pointer-events: none;
   font-family: var(--serif);
+  /* fades out and lifts away during the first ~40% of the transition */
+  opacity: clamp(0, calc(1 - var(--p) * 2.6), 1);
+  transform: translateY(calc(var(--p) * -70px));
 }
 
 .hero-title h1 {
@@ -81,14 +100,52 @@ html, body {
   cursor: pointer;
   opacity: 0.7;
 }
-.hero-replay:hover { opacity: 1; }
+.hero-replay { opacity: clamp(0, calc(0.7 - var(--p) * 2.6), 0.7); }
+.hero-replay:hover { opacity: clamp(0, calc(1 - var(--p) * 2.6), 1); }
 
-/* ---------- Intro ---------- */
+/* DISCOVER: same type as the signature, uppercase, hairline beneath */
+.discover {
+  margin-top: 28px;
+  padding: 0 0 4px 0.3em; /* left padding balances the letter-spacing */
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(20px, 2.2vw, 28px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-bottom: 0.5px solid currentColor;
+  cursor: pointer;
+  pointer-events: auto; /* the title block itself ignores the mouse */
+  transition: letter-spacing 0.6s ease;
+}
+.discover:hover { letter-spacing: 0.36em; }
 
-.intro {
+/* Once the garden has gone, its buttons shouldn't catch clicks */
+.is-away .discover,
+.is-away .hero-replay { pointer-events: none; visibility: hidden; }
+
+/* ---------- Paths menu (end of the transition) ---------- */
+
+.paths {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 48px 24px;
+  /* appears over the last part of the transition */
+  opacity: clamp(0, calc((var(--p) - 0.72) * 3.6), 1);
+  transform: translateY(calc((1 - var(--p)) * 30px));
+  pointer-events: none;
+}
+.is-open .paths { pointer-events: auto; }
+
+.paths-inner {
   max-width: 640px;
-  margin: 0 auto;
-  padding: 96px 24px 128px;
+  margin: auto;
   text-align: center;
 }
 
@@ -96,13 +153,230 @@ html, body {
   margin: 0 0 20px;
   font-size: 14px;
   letter-spacing: 0.5em;
+  padding-left: 0.5em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 
 .intro-text {
   margin: 0;
-  font-size: 24px;
+  font-size: clamp(19px, 2vw, 23px);
   line-height: 1.6;
-  font-weight: 400;
+  color: var(--ink);
+}
+
+.paths-rule {
+  display: block;
+  width: 48px;
+  height: 0;
+  margin: 48px auto;
+  border-top: 0.5px solid var(--ink-soft);
+  opacity: 0.6;
+}
+
+.paths-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.path-link {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+/* A hairline that draws itself in on hover */
+.path-link {
+  background: linear-gradient(currentColor, currentColor) center bottom / 0 0.5px no-repeat;
+  padding-bottom: 6px;
+  transition: background-size 0.6s ease;
+}
+.path-link:hover,
+.path-link:focus-visible { background-size: 100% 0.5px; outline: none; }
+
+/* "Back to the garden" on the menu: glides back up, rewinding the scatter */
+.home-stage .paths-back {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  opacity: clamp(0, calc((var(--p) - 0.85) * 4.6), 0.7);
+  visibility: hidden;
+}
+.home-stage.is-open .paths-back { visibility: visible; }
+.home-stage.is-open .paths-back:hover,
+.home-stage.is-open .paths-back:focus-visible { opacity: 1; }
+
+/* Reduced motion: dots don't move (uMotion = 0), so instead the garden and
+   the menu gently cross-fade. The transition smooths out the instant jump
+   that DISCOVER makes when smooth scrolling is turned off. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-canvas { opacity: clamp(0, calc(1 - var(--p) * 1.6), 1); }
+  .hero-canvas, .hero-title, .paths { transition: opacity 0.8s ease; }
+  .hero-title, .paths { transform: none; }
+}
+
+
+/* ---------- Nickon Koolpix gallery ---------- */
+
+.gallery {
+  min-height: 100vh;
+  padding: 0 clamp(20px, 5vw, 72px) 120px;
+}
+
+.gallery-header {
+  padding-top: clamp(28px, 5vh, 48px);
+  text-align: center;
+}
+
+/* Quiet text link, top-left; same small-label style as Replay */
+.back-link,
+.music-toggle {
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  text-decoration: none;
+  opacity: 0.7;
+  transition: opacity 0.4s ease;
+}
+.back-link:hover, .back-link:focus-visible,
+.music-toggle:hover, .music-toggle:focus-visible { opacity: 1; }
+
+.back-link {
+  position: absolute;
+  top: 24px;
+  left: clamp(20px, 3vw, 32px);
+}
+
+/* Fixed so it stays reachable while scrolling through the photos */
+.music-toggle {
+  position: fixed;
+  top: 24px;
+  right: clamp(20px, 3vw, 32px);
+  z-index: 10;
+  background: transparent;
+  border: none;
+  border-bottom: 0.5px solid currentColor;
+  padding: 2px 0;
+  cursor: pointer;
+}
+
+.gallery-title {
+  margin: clamp(56px, 12vh, 120px) 0 0;
+  font-weight: 300;
+  font-size: clamp(36px, 5.5vw, 72px);
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* A short dusty-gold hairline under the title: the gallery's own mood */
+.gallery {
+  --dust-gold: #A88A52;
+  --monsoon: #8A8C86;
+}
+
+.gallery-rule {
+  display: block;
+  width: 56px;
+  margin: 28px auto 0;
+  border-top: 0.5px solid var(--dust-gold);
+}
+
+/* ---------- Photo rows ---------- */
+
+.photo-list {
+  max-width: 1440px;
+  margin: clamp(80px, 14vh, 160px) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(110px, 18vh, 220px); /* generous air between rows */
+}
+
+/* Two columns: photo ~58%, story ~42%, centred against each other */
+.photo-row {
+  display: grid;
+  grid-template-columns: 58fr 42fr;
+  align-items: center;
+  column-gap: clamp(36px, 5vw, 88px);
+}
+/* Odd rows swap sides: story column first, photo second */
+.photo-right { grid-template-columns: 42fr 58fr; }
+.photo-right .photo-frame { order: 2; }
+
+.photo-frame {
+  display: flex;
+  min-width: 0;
+}
+/* Portrait photos are narrower than their column: nudge them towards the
+   story so the pair reads as one */
+.photo-left .photo-frame { justify-content: flex-end; }
+.photo-right .photo-frame { justify-content: flex-start; }
+
+/* Always the whole photo at its true shape: no cropping, so the orange date
+   stamps stay in. Height is capped so portraits don't tower over the page. */
+.photo-frame img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 78vh;
+}
+
+/* Text leans towards its photo */
+.photo-left .photo-text { text-align: left; }
+.photo-right .photo-text { text-align: right; }
+.photo-text { max-width: 30em; }
+.photo-right .photo-text { justify-self: end; }
+
+.photo-number {
+  margin: 0 0 18px;
+  font-size: 15px;
+  letter-spacing: 0.3em;
+  color: var(--dust-gold);
+}
+.photo-number span { color: var(--monsoon); }
+
+.photo-description {
+  margin: 0;
+  font-size: clamp(20px, 1.7vw, 24px);
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+
+/* Soft fade-in as each row scrolls into view */
+.photo-row {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1.6s ease, transform 1.6s ease;
+}
+.photo-row.is-shown { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-row { opacity: 1; transform: none; transition: none; }
+}
+
+/* Phones: each photo above its story, one after another */
+@media (max-width: 760px) {
+  .photo-list { gap: 88px; }
+  .photo-row,
+  .photo-right { grid-template-columns: 1fr; row-gap: 24px; }
+  .photo-right .photo-frame { order: 0; }
+  .photo-frame { justify-content: center !important; }
+  .photo-right .photo-text,
+  .photo-left .photo-text { text-align: left; justify-self: start; }
+  .photo-frame img { max-height: 80vh; }
 }

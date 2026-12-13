@@ -1,19 +1,23 @@
-import GardenHero from './components/GardenHero.jsx'
+import { Routes, Route } from 'react-router-dom'
+import BackgroundMusic from './components/BackgroundMusic.jsx'
+import Home from './pages/Home.jsx'
+import NickonKoolpix from './pages/NickonKoolpix.jsx'
 
+// Client-side routing: the browser never reloads between pages, React just
+// swaps which page component is shown for the current URL.
 export default function App() {
   return (
-    <main>
-      <GardenHero />
-
-      <section className="intro">
-        <p className="intro-kicker">Welcome in</p>
-        <p className="intro-text">
-          A garden is never one thing. It is wild and tidy, loud with colour and
-          perfectly still, all at once. This is where my thoughts grow the same
-          way: essays, book reviews, small wonderings, and photographs of the
-          days that went by.
-        </p>
-      </section>
-    </main>
+    <>
+      {/* Lives outside <Routes>, so the music carries on uninterrupted
+          from the garden to the menu to the blogs, and the mute button
+          stays in the top-right corner on every page. */}
+      <BackgroundMusic src="/audio/nostalgic-piano.mp3" />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/nickon-koolpix" element={<NickonKoolpix />} />
+        {/* Unknown URLs fall back to the garden */}
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </>
   )
 }

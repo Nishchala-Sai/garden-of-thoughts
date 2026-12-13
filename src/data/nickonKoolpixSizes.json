@@ -1,0 +1,152 @@
+{
+  "amb_flowers.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "cell_tower_shirdi.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "cloud1.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "cloud2.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "flower.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "moneyplant.jpg": {
+    "large": {
+      "w": 1800,
+      "h": 2400
+    },
+    "previews": {
+      "w": 900,
+      "h": 1200
+    }
+  },
+  "old_apartment.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "outdoor_blinds.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "outdoor_plants.jpg": {
+    "large": {
+      "w": 1800,
+      "h": 2400
+    },
+    "previews": {
+      "w": 900,
+      "h": 1200
+    }
+  },
+  "rainbow.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "sparkle_window_1.jpg": {
+    "large": {
+      "w": 1800,
+      "h": 2400
+    },
+    "previews": {
+      "w": 900,
+      "h": 1200
+    }
+  },
+  "sparkle_window_2.jpg": {
+    "large": {
+      "w": 1800,
+      "h": 2400
+    },
+    "previews": {
+      "w": 900,
+      "h": 1200
+    }
+  },
+  "strong_bird.jpg": {
+    "large": {
+      "w": 1024,
+      "h": 768
+    },
+    "previews": {
+      "w": 1024,
+      "h": 768
+    }
+  },
+  "train_shirdi_1.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  },
+  "train_shirdi_2.jpg": {
+    "large": {
+      "w": 2400,
+      "h": 1800
+    },
+    "previews": {
+      "w": 1200,
+      "h": 900
+    }
+  }
+}

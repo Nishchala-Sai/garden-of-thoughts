@@ -199,3 +199,7 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 CLAUDE.md
+### Garden of Thoughts ###
+# Full-size camera originals stay local; the site uses the web copies in
+# public/images/ made by scripts/build-images.mjs
+nickon koolpix/

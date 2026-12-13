@@ -8,7 +8,18 @@ import * as THREE from 'three'
 // to the screen, so skip three.js colour-space conversion.
 THREE.ColorManagement.enabled = false
 
-const R = Math.random
+// Seeded random numbers: the same seed always produces the same "random"
+// sequence, so the garden is painted identically on every visit and resize.
+// Change GARDEN_SEED to any other whole number to try a different layout.
+const GARDEN_SEED = 20261214
+let seed = GARDEN_SEED
+function R() {
+  // mulberry32: a tiny, well-known pseudo-random generator
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
 const PI = Math.PI
 const rr = (a, b) => a + R() * (b - a)
 const pick = (a) => a[Math.floor(R() * a.length)]
@@ -42,6 +53,7 @@ const CENTRE_FLOWERS = [
 ]
 
 export function buildGarden(A) {
+  seed = GARDEN_SEED // restart the sequence so every build matches
   const P = []
 
   // Soft vignette: the painting dissolves into the paper at its edges
@@ -252,8 +264,13 @@ attribute vec3 aColor;
 attribute vec3 aStart;
 attribute float aSize, aSway, aPhase, aGlow, aDelay, aFall;
 uniform float uTime, uPx, uMotion;
+uniform float uProgress; // 0 = garden, 1 = fully dispersed (driven by scroll)
 varying vec3 vColor;
 varying float vAlpha;
+
+// cheap per-dot random number in [0, 1), so every dot leaves differently
+float hash(vec2 v) { return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }
+
 void main() {
   // dots drift in from a scatter and settle into the painting
   float t = clamp((uTime - aDelay) / 2.6, 0., 1.);
@@ -270,9 +287,30 @@ void main() {
   if (aGlow > 0.5) vAlpha = 0.55 + 0.3 * sin(uTime * 1.3 + aPhase) * uMotion;
   vAlpha *= 0.2 + 0.8 * t;
   if (aFall > 0.) vAlpha *= uMotion;
+
+  // ---- "Discover" transition ----
+  // With reduced motion uMotion is 0, so the dots stay still and the page
+  // simply cross-fades (handled in CSS).
+  float pr = uProgress * uMotion;
+  float h1 = hash(position.xy);
+  float h2 = hash(position.yx + 3.7);
+  // a) walking towards the wall: everything spreads out from the centre
+  float walk = smoothstep(0.0, 0.75, pr);
+  p.xy *= 1. + 0.9 * walk * walk;
+  // b) dispersal: each dot drifts mostly outward, but with its own twist
+  float drift = smoothstep(0.2, 1.0, pr);
+  vec2 outward = normalize(p.xy + vec2(0.0001));
+  float ang = h1 * 6.2832;
+  vec2 dir = normalize(mix(outward, vec2(cos(ang), sin(ang)), 0.55));
+  p.xy += dir * drift * drift * (0.25 + 0.6 * h2); // drift^2: an unhurried start
+  // each dot fades into the paper at its own moment, slowly and overlapping
+  float fadeStart = 0.25 + 0.35 * h1;
+  vAlpha *= 1. - smoothstep(fadeStart, fadeStart + 0.4, pr);
+
   vColor = aColor;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
-  gl_PointSize = aSize * uPx * (1.0 + 0.15 * aGlow * sin(uTime + aPhase) * uMotion);
+  gl_PointSize = aSize * uPx * (1.0 + 0.15 * aGlow * sin(uTime + aPhase) * uMotion)
+               * (1. + 0.5 * walk); // nearer dots look bigger
 }`
 
 export const fragmentShader = /* glsl */ `
